@@ -1,7 +1,7 @@
 {
-  "name": "Rádio Irmãos Ribeiro",
+  "name": "Rádio Irmãos Ribeiro — Centro de Comerciais da Loja",
   "short_name": "Rádio IR",
-  "description": "Rádio da loja Irmãos Ribeiro Supermercados: músicas da pasta do PC, hora falada, comercial e vinheta entre as músicas.",
+  "description": "A mesma rádio do Centro de Comerciais da Loja: console horizontal em abas (No ar, Estúdio, Programação, Biblioteca, Notícias & Tempo, Configurações), músicas da pasta do PC, comerciais, hora falada, notícias, tempo e banco de vozes profissionais.",
   "lang": "pt-BR",
   "start_url": ".",
   "scope": ".",

@@ -1,7 +1,7 @@
 {
-  "name": "radio-irmaos-ribeiro",
-  "version": "1.0.0",
-  "description": "Rádio do Irmãos Ribeiro Supermercados: músicas da pasta do PC, hora falada, comercial e vinheta entre as músicas, em formato horizontal com abas.",
+  "name": "centro-de-comerciais-da-loja",
+  "version": "2.0.0",
+  "description": "A mesma rádio do Centro de Comerciais da Loja (Irmãos Ribeiro Supermercados): console horizontal em abas, músicas da pasta do PC, comerciais com banco de vozes profissionais, hora falada, notícias, tempo, grade e configurações completas.",
   "main": "main.js",
   "private": true,
   "scripts": {

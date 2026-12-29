@@ -1,46 +1,69 @@
-# Rádio Irmãos Ribeiro — aplicativo da loja
+# Rádio Irmãos Ribeiro — Centro de Comerciais da Loja
 
-Rádio interna do Irmãos Ribeiro Supermercados (Igaporã-BA), em formato
-horizontal com abas (**No ar** e **Configurações e edição**): toca as
-músicas da pasta do PC separadas por estilo, fala as horas, o comercial
-digitado e a vinheta da loja — sempre ao terminar uma música, nunca por
-cima dela. Funciona sem internet; a voz é a do Windows.
+**É a mesma rádio testada no Centro de Comerciais da Loja**, não uma
+versão resumida: console horizontal com as abas **No ar**, **Estúdio**,
+**Programação**, **Biblioteca**, **Notícias & Tempo** e
+**Configurações** (Áudio e volume / Locução / Automação), estilos da
+pasta raiz, playlist "A seguir", cartwall, microfone ao vivo, rotação
+de eventos, grade programável, equalizador/compressor/nivelamento,
+hora falada, notícias, previsão do tempo e o banco de vozes
+profissionais — com os comerciais, a grade e as configurações que
+estavam no Centro quando o pacote foi baixado.
 
-Notícias, previsão do tempo e comerciais com voz profissional de IA
-continuam no Centro de Comerciais da Loja (precisam de internet).
+## Atualizar o repositório da loja
 
-## Subir este pacote no GitHub
+Repositório: `supirmaosribeiro-code/centro-de-comerciais-da-loja`
 
 1. Descompacte o ZIP baixado do Centro de Comerciais.
-2. Crie um repositório novo no GitHub (ex.: `radio-irmaos-ribeiro`).
-3. Envie **todos os arquivos descompactados** para o repositório
-   (na página do repositório: *Add file → Upload files*, arrastando
-   tudo, inclusive as pastas `.github`). Ou, pelo terminal:
+2. No repositório, envie **todos os arquivos descompactados**
+   substituindo os atuais (*Add file → Upload files*, arrastando tudo,
+   inclusive a pasta `.github`). Ou, pelo terminal:
 
    ```bash
-   git init
    git add .
-   git commit -m "Radio Irmaos Ribeiro"
-   git branch -M main
-   git remote add origin https://github.com/SEU-USUARIO/radio-irmaos-ribeiro.git
-   git push -u origin main
+   git commit -m "Radio completa: mesma versao do Centro de Comerciais"
+   git push origin main
    ```
 
-## Gerar o instalador Windows (.exe) — automático
+3. O GitHub Pages publica o site sozinho e o Actions gera o instalador
+   Windows novo (abaixo). Se a página antiga aparecer, feche e abra de
+   novo (ou Ctrl+F5): é o cache do navegador segurando a versão velha.
+
+## Instalador Windows (.exe) — automático
 
 Ao enviar para a branch `main`, o GitHub Actions roda o workflow
 **Gerar instalador Windows** e monta o aplicativo de verdade
-(Electron). Quando terminar (alguns minutos), baixe o instalador em
+(Electron). Quando terminar (alguns minutos), baixe em
 **Actions → a execução mais recente → Artifacts → instalador-windows**
 e instale no PC da loja como qualquer programa.
 
 ## Versão instalável pelo navegador (PWA)
 
-1. No repositório: **Settings → Pages → Branch: main → Save**.
-2. Abra o endereço publicado no Chrome/Edge do PC da loja.
-3. Use **Instalar aplicativo** (ícone na barra de endereço ou menu ⋮).
-   Vira um aplicativo com ícone próprio, em janela horizontal, e abre
-   mesmo sem internet.
+Com o GitHub Pages ativo (**Settings → Pages → Branch: main**), abra o
+endereço publicado no Chrome/Edge do PC da loja e use **Instalar
+aplicativo**. Vira aplicativo com ícone próprio, em janela horizontal,
+e abre mesmo sem internet.
+
+## O que funciona sem internet / o que pede internet
+
+- **Pasta de músicas:** aponte a pasta raiz uma vez e alimente com
+  músicas novas no PC (cada estilo na sua subpasta): a rádio relê a
+  pasta sozinha a cada minuto e a música nova entra na fila sem
+  interromper o que está tocando. Na aba **Spotify** dá para abrir a
+  conta, tocar playlist/álbum/música colando o link e guardar na pasta
+  do estilo os arquivos baixados legalmente (do Spotify não sai MP3:
+  é protegido; os botões de download legal estão na própria aba).
+- **Sem internet:** tocar a pasta de músicas, grade, rotação, hora
+  falada, vinhetas, comerciais e dicas do banco de vozes que veio no
+  pacote, configurações, cartwall e microfone. Tudo que você criar ou
+  editar no aplicativo fica salvo no próprio PC.
+- **Com internet:** atualizar notícias (Bahia e Brasil) e previsão do
+  tempo de Igaporã.
+- **Voz profissional nova** (comercial criado depois do pacote) é
+  gerada no Centro de Comerciais: crie lá, baixe um pacote novo e
+  atualize o repositório. Enquanto isso, o comercial novo criado no
+  aplicativo instalado fala com a voz do Windows — as demais funções
+  são as mesmas.
 
 ## Rodar no computador de quem programa
 
@@ -53,14 +76,3 @@ npm run dist     # gera o instalador Windows em dist/
 ```
 
 Sem Node, é só abrir o `index.html` no Chrome ou Edge.
-
-## Uso na loja
-
-1. Aba **No ar** → **Escolher pasta raiz das músicas** (a pasta que
-   dentro tem as pastas de cada estilo). Nada toca sozinho.
-2. Marque os estilos e aperte **▶ Tocar**.
-3. Aba **Configurações e edição**: intervalo da hora falada, comercial
-   digitado e vinheta — desmarque o que não quiser que toque.
-
-Ao reabrir, escolha a pasta raiz de novo: o navegador exige esse toque
-para liberar as músicas do PC (segurança do Windows/navegador).
