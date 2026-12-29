@@ -59,6 +59,18 @@ e abre mesmo sem internet.
   tem Tocar/Pausar, Próxima música e "Sair de verdade". Também dá
   para iniciar com o Windows, escondida e já tocando a última
   playlist (Configurações → Automação).
+- **Caminho da pasta gravado (não apaga ao fechar):** o caminho da
+  pasta raiz, o banco da rádio (estilos, comerciais, grade,
+  configurações) e a última playlist ficam gravados em arquivos do
+  próprio programa no PC, com cópia de segurança. Fechou e abriu de
+  novo, a pasta continua apontada e as músicas carregam sozinhas —
+  nada de refazer do zero. Em **Estilos** e na **Biblioteca**, o cartão
+  "Caminho da pasta de músicas" mostra o caminho gravado e tem os
+  botões **Gravar caminho** (escolhendo a pasta ou colando o caminho,
+  ex.: D:\Musicas), **Trocar caminho** e **Excluir caminho
+  guardado** (excluir só tira o apontamento; as músicas da pasta não
+  são apagadas). A releitura da pasta usa cache e só remonta a
+  biblioteca quando algo muda, para não travar o aplicativo.
 - **Pasta de músicas:** aponte a pasta raiz uma vez e alimente com
   músicas novas no PC (cada estilo na sua subpasta): a rádio relê a
   pasta sozinha a cada minuto e a música nova entra na fila sem

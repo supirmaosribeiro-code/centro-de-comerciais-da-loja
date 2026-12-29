@@ -1,6 +1,6 @@
 // Guarda o aplicativo para abrir mesmo sem internet.
 // As músicas continuam na pasta do PC, escolhida a cada abertura.
-var CACHE = 'radio-irmaos-ribeiro-v7';
+var CACHE = 'radio-irmaos-ribeiro-v9';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(FILES); }));

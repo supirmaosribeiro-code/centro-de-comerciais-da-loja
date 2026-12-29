@@ -10,6 +10,7 @@
 const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, protocol, session, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { Readable } = require('stream');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
@@ -21,20 +22,81 @@ if (!app.requestSingleInstanceLock()) {
 
 const START_HIDDEN = process.argv.includes('--hidden');
 
-// Preferências guardadas no PC (pasta de músicas, bandeja, ícone).
-const PREFS_FILE = () => path.join(app.getPath('userData'), 'radio-app-state.json');
+// Tudo que a rádio precisa lembrar fica gravado em ARQUIVOS na pasta
+// de dados do programa no Windows (com cópia .bak de segurança):
+// caminho da pasta de músicas, banco da rádio (estilos, comerciais,
+// grade, configurações) e a última playlist. Fechar e abrir de novo
+// NÃO apaga nada: a pasta continua apontada e o banco continua lá.
+// Também lê os lugares onde versões anteriores guardavam, para
+// recuperar o caminho mesmo se a pasta de dados tiver mudado.
+function dataDirs() {
+  const dirs = [];
+  try { dirs.push(app.getPath('userData')); } catch { /* segue */ }
+  try {
+    const appData = app.getPath('appData');
+    dirs.push(path.join(appData, 'Radio Irmaos Ribeiro'));
+    dirs.push(path.join(appData, 'centro-de-comerciais-da-loja'));
+  } catch { /* segue */ }
+  return [...new Set(dirs)];
+}
+function writeFileAtomic(file, content) {
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, content);
+    try { if (fs.existsSync(file)) fs.copyFileSync(file, file + '.bak'); } catch { /* sem cópia */ }
+    fs.renameSync(tmp, file);
+    return true;
+  } catch { return false; }
+}
+function readJsonFile(file) {
+  for (const candidate of [file, file + '.bak']) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(candidate, 'utf8'));
+      if (raw && typeof raw === 'object') return raw;
+    } catch { /* tenta a cópia */ }
+  }
+  return null;
+}
+function readDataFile(name) {
+  for (const dir of dataDirs()) {
+    const found = readJsonFile(path.join(dir, name));
+    if (found) return found;
+  }
+  return null;
+}
+function writeDataFile(name, content) {
+  // Grava na pasta principal e espelha na pasta fixa do programa:
+  // mesmo se uma sumir, a outra guarda o caminho e o banco.
+  let ok = false;
+  for (const dir of dataDirs().slice(0, 2)) {
+    if (writeFileAtomic(path.join(dir, name), content)) ok = true;
+  }
+  return ok;
+}
+
 let prefs = { musicFolder: '', minimizeToTray: true, startWithWindows: false, iconDataUrl: '', trayHintShown: false };
 function loadPrefs() {
-  try {
-    const raw = JSON.parse(fs.readFileSync(PREFS_FILE(), 'utf8'));
-    if (raw && typeof raw === 'object') prefs = Object.assign({}, prefs, raw);
-  } catch { /* primeira abertura */ }
+  let fallback = null;
+  for (const dir of dataDirs()) {
+    const raw = readJsonFile(path.join(dir, 'radio-app-state.json'));
+    if (!raw) continue;
+    // Caminho excluído de propósito: respeita, não ressuscita de
+    // cópia antiga nem do arquivo do banco.
+    if (raw.musicFolderCleared) { prefs = Object.assign({}, prefs, raw); return; }
+    if (raw.musicFolder) { prefs = Object.assign({}, prefs, raw); return; }
+    if (!fallback) fallback = raw;
+  }
+  if (fallback) prefs = Object.assign({}, prefs, fallback);
+  if (!prefs.musicFolder) {
+    // Última rede de segurança: o caminho também vai dentro do arquivo
+    // do banco da rádio.
+    const database = readDataFile('radio-database.json');
+    if (database && database.musicFolder) prefs.musicFolder = database.musicFolder;
+  }
 }
 function savePrefs() {
-  try {
-    fs.mkdirSync(path.dirname(PREFS_FILE()), { recursive: true });
-    fs.writeFileSync(PREFS_FILE(), JSON.stringify(prefs, null, 2));
-  } catch { /* nunca derruba a rádio */ }
+  writeDataFile('radio-app-state.json', JSON.stringify(prefs, null, 2));
 }
 loadPrefs();
 
@@ -107,15 +169,16 @@ function serveFile(request, filePath) {
       headers['content-range'] = 'bytes ' + start + '-' + end + '/' + stat.size;
       headers['content-length'] = String(end - start + 1);
       if (request.method === 'HEAD') return new Response(null, { status: 206, headers });
-      const fd = fs.openSync(filePath, 'r');
-      const buffer = Buffer.alloc(end - start + 1);
-      fs.readSync(fd, buffer, 0, buffer.length, start);
-      fs.closeSync(fd);
-      return new Response(buffer, { status: 206, headers });
+      // Fluxo contínuo do disco: não trava o programa lendo a música
+      // inteira de uma vez nem interrompe a reprodução no meio.
+      return new Response(
+        Readable.toWeb(fs.createReadStream(filePath, { start, end })),
+        { status: 206, headers },
+      );
     }
     headers['content-length'] = String(stat.size);
     if (request.method === 'HEAD') return new Response(null, { headers });
-    return new Response(fs.readFileSync(filePath), { headers });
+    return new Response(Readable.toWeb(fs.createReadStream(filePath)), { headers });
   } catch {
     return new Response('Não encontrado', { status: 404 });
   }
@@ -144,7 +207,17 @@ function serveRadio(request) {
 }
 
 const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|m4a|m4b|mp4|aac|flac|opus|webm|wma|aif|aiff|caf|amr|3gp)$/i;
-function listMusicFolder(root) {
+// Leitura da pasta com cache curto e sem consultar arquivo por arquivo:
+// reler milhares de músicas a cada minuto travava o aplicativo. A
+// lista guardada vale por 25 segundos; escolher/trocar/excluir o
+// caminho ou guardar música nova limpa o cache na hora.
+let folderCache = { root: '', at: 0, result: null };
+function listMusicFolder(root, force) {
+  const now = Date.now();
+  if (!force && folderCache.root === root && folderCache.result
+    && now - folderCache.at < 25000) {
+    return folderCache.result;
+  }
   const files = [];
   const walk = (dir, rel) => {
     if (files.length >= 30000) return;
@@ -159,14 +232,14 @@ function listMusicFolder(root) {
       if (entry.isDirectory()) {
         walk(full, relPath);
       } else if (entry.isFile() && AUDIO_EXT.test(entry.name)) {
-        let size = 0;
-        try { size = fs.statSync(full).size; } catch { size = 0; }
-        files.push({ relativePath: relPath, name: entry.name, size });
+        files.push({ relativePath: relPath, name: entry.name, size: 0 });
       }
     }
   };
   walk(root, '');
-  return { path: root, name: path.basename(root), files };
+  const result = { path: root, name: path.basename(root), files };
+  folderCache = { root, at: now, result };
+  return result;
 }
 
 function savedFolder() {
@@ -316,10 +389,87 @@ ipcMain.handle('radio:choose-folder', async () => {
     : await dialog.showOpenDialog(options);
   if (result.canceled || !result.filePaths[0]) return null;
   prefs.musicFolder = result.filePaths[0];
+  prefs.musicFolderCleared = false;
   savePrefs();
-  return listMusicFolder(prefs.musicFolder);
+  folderCache = { root: '', at: 0, result: null };
+  return listMusicFolder(prefs.musicFolder, true);
 });
 ipcMain.handle('radio:saved-folder', () => savedFolder());
+// Caminho gravado, para mostrar na tela sem ler a pasta inteira.
+ipcMain.handle('radio:folder-info', () => {
+  if (!prefs.musicFolder) return null;
+  return {
+    path: prefs.musicFolder,
+    name: path.basename(prefs.musicFolder),
+    exists: fs.existsSync(prefs.musicFolder),
+  };
+});
+// Gravar caminho digitado/colado (ex.: D:\\Musicas da loja).
+ipcMain.handle('radio:set-folder-path', (_event, typed) => {
+  const clean = String(typed || '').trim().replace(/^"+|"+$/g, '');
+  if (!clean) throw new Error('Cole o caminho da pasta raiz das músicas, por exemplo D:\\Musicas.');
+  const resolved = path.resolve(clean);
+  let stat = null;
+  try { stat = fs.statSync(resolved); } catch { stat = null; }
+  if (!stat || !stat.isDirectory()) {
+    throw new Error('Não encontrei a pasta "' + resolved + '" neste PC. Confira o caminho e tente de novo.');
+  }
+  prefs.musicFolder = resolved;
+  prefs.musicFolderCleared = false;
+  savePrefs();
+  folderCache = { root: '', at: 0, result: null };
+  return listMusicFolder(resolved, true);
+});
+// Excluir o caminho guardado (as músicas da pasta não são apagadas;
+// só a rádio deixa de apontar para ela ao abrir).
+ipcMain.handle('radio:clear-folder', () => {
+  prefs.musicFolder = '';
+  prefs.musicFolderCleared = true;
+  savePrefs();
+  // Tira o caminho também da cópia dentro do arquivo do banco, para
+  // ele não voltar ao reabrir (o banco em si fica intacto).
+  const database = readDataFile('radio-database.json');
+  if (database && database.musicFolder) {
+    database.musicFolder = '';
+    writeDataFile('radio-database.json', JSON.stringify(database));
+  }
+  folderCache = { root: '', at: 0, result: null };
+  return true;
+});
+// Banco da rádio em arquivo do programa: fechar não apaga mais.
+function saveDatabaseFile(raw) {
+  if (typeof raw !== 'string' || !raw) return false;
+  return writeDataFile('radio-database.json', JSON.stringify({
+    savedAt: new Date().toISOString(),
+    musicFolder: prefs.musicFolder || '',
+    state: raw,
+  }));
+}
+ipcMain.on('radio:load-database', (event) => {
+  const database = readDataFile('radio-database.json');
+  if (database && database.musicFolder && !prefs.musicFolder) {
+    prefs.musicFolder = database.musicFolder;
+    savePrefs();
+  }
+  event.returnValue = database && typeof database.state === 'string' ? database.state : null;
+});
+ipcMain.on('radio:save-database', (_event, raw) => { saveDatabaseFile(raw); });
+ipcMain.on('radio:save-database-sync', (event, raw) => {
+  event.returnValue = saveDatabaseFile(raw);
+});
+// Guardados da tela (última playlist, estilos marcados, caminho):
+// arquivo do programa também, não só armazenamento do navegador.
+function saveKvFile(kv) {
+  if (!kv || typeof kv !== 'object') return false;
+  return writeDataFile('radio-kv.json', JSON.stringify(kv));
+}
+ipcMain.on('radio:load-kv', (event) => {
+  event.returnValue = readDataFile('radio-kv.json');
+});
+ipcMain.on('radio:save-kv', (_event, kv) => { saveKvFile(kv); });
+ipcMain.on('radio:save-kv-sync', (event, kv) => {
+  event.returnValue = saveKvFile(kv);
+});
 ipcMain.handle('radio:save-files', (_event, files, genre) => {
   if (!prefs.musicFolder || !Array.isArray(files)) {
     throw new Error('Primeiro aponte a pasta raiz das músicas (botão em Estilos ou na Biblioteca).');
@@ -343,6 +493,7 @@ ipcMain.handle('radio:save-files', (_event, files, genre) => {
     fs.writeFileSync(target, Buffer.from(file.dataBase64, 'base64'));
     saved += 1;
   }
+  if (saved > 0) folderCache = { root: '', at: 0, result: null };
   return saved;
 });
 ipcMain.on('radio:set-minimize-to-tray', (_event, enabled) => {

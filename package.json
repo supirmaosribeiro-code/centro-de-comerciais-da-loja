@@ -1,6 +1,6 @@
 {
   "name": "centro-de-comerciais-da-loja",
-  "version": "2.3.0",
+  "version": "2.4.1",
   "description": "A mesma rádio do Centro de Comerciais da Loja (Irmãos Ribeiro Supermercados): console horizontal em abas, músicas da pasta do PC, comerciais com banco de vozes profissionais e as 28 vozes gerando locução nova offline no próprio PC, hora falada, notícias, tempo, grade e configurações completas.",
   "main": "main.js",
   "private": true,
