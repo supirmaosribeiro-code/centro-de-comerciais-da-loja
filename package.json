@@ -1,7 +1,7 @@
 {
   "name": "centro-de-comerciais-da-loja",
-  "version": "2.0.1",
-  "description": "A mesma rádio do Centro de Comerciais da Loja (Irmãos Ribeiro Supermercados): console horizontal em abas, músicas da pasta do PC, comerciais com banco de vozes profissionais, hora falada, notícias, tempo, grade e configurações completas.",
+  "version": "2.2.0",
+  "description": "A mesma rádio do Centro de Comerciais da Loja (Irmãos Ribeiro Supermercados): console horizontal em abas, músicas da pasta do PC, comerciais com banco de vozes profissionais e as 28 vozes gerando locução nova offline no próprio PC, hora falada, notícias, tempo, grade e configurações completas.",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -18,14 +18,17 @@
     "files": [
       "index.html",
       "main.js",
+      "preload.js",
       "manifest.webmanifest",
       "sw.js",
-      "icon.svg",
       "icon-192.png",
-      "icon-512.png"
+      "icon-512.png",
+      "audios/**/*",
+      "voices/**/*"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "icon-512.png"
     },
     "nsis": {
       "oneClick": false,

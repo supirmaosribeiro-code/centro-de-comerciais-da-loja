@@ -17,7 +17,7 @@ Repositório: `supirmaosribeiro-code/centro-de-comerciais-da-loja`
 1. Descompacte o ZIP baixado do Centro de Comerciais.
 2. No repositório, envie **todos os arquivos descompactados**
    substituindo os atuais (*Add file → Upload files*, arrastando tudo,
-   inclusive a pasta `.github`). Ou, pelo terminal:
+   inclusive as pastas `.github` e `audios` — é nela que vai o banco de vozes, em arquivos MP3 separados para o pacote baixar leve). Ou, pelo terminal:
 
    ```bash
    git add .
@@ -60,10 +60,18 @@ e abre mesmo sem internet.
 - **Com internet:** atualizar notícias (Bahia e Brasil) e previsão do
   tempo de Igaporã.
 - **Voz profissional nova** (comercial criado depois do pacote) é
-  gerada no Centro de Comerciais: crie lá, baixe um pacote novo e
-  atualize o repositório. Enquanto isso, o comercial novo criado no
-  aplicativo instalado fala com a voz do Windows — as demais funções
-  são as mesmas.
+  gerada **no próprio PC, sem internet**: o instalador já leva o motor
+  neural embutido — os 28 timbres do catálogo sobre 3 vozes-base
+  (pasta `voices/`, baixada
+  na geração do instalador pelo GitHub Actions). No site do GitHub
+  Pages ou no arquivo HTML, as vozes baixam uma única vez (cerca de
+  175 MB, em Configurações → Locução → Vozes profissionais offline)
+  e ficam guardadas no aparelho. Nada de voz do Windows e sem
+  consumir token.
+- **Ícone da rádio:** o mascote do Irmãos Ribeiro. Para trocar por
+  qualquer imagem, Configurações → Automação → Ícone da rádio; a
+  troca vale no console e na janela na hora e entra no próximo
+  pacote/instalador baixado.
 
 ## Rodar no computador de quem programa
 
