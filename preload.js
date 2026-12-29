@@ -1,7 +1,19 @@
 // Ponte mínima e segura entre a rádio e o aplicativo instalado:
-// só deixa trocar o ícone da janela (Configurações > Automação).
+// trocar o ícone da janela, pasta de músicas guardada no programa
+// (abre tocando a última playlist, sem reconectar), minimizar
+// escondido na bandeja e comandos do menu do ícone.
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('radioIcon', {
   setIcon: (dataUrl) => ipcRenderer.send('radio:set-icon', dataUrl),
+});
+
+contextBridge.exposeInMainWorld('radioNative', {
+  isElectron: true,
+  chooseMusicFolder: () => ipcRenderer.invoke('radio:choose-folder'),
+  savedMusicFolder: () => ipcRenderer.invoke('radio:saved-folder'),
+  saveFilesToFolder: (files, genre) => ipcRenderer.invoke('radio:save-files', files, genre),
+  setMinimizeToTray: (enabled) => ipcRenderer.send('radio:set-minimize-to-tray', enabled),
+  setStartWithWindows: (enabled) => ipcRenderer.send('radio:set-start-with-windows', enabled),
+  onCommand: (cb) => ipcRenderer.on('radio:command', (_event, command) => cb(command)),
 });

@@ -46,6 +46,19 @@ e abre mesmo sem internet.
 
 ## O que funciona sem internet / o que pede internet
 
+- **Retoma de onde parou:** fechou e abriu de novo, a rádio carrega a
+  pasta e a última playlist e continua a música no minuto em que
+  parou, sozinha. No aplicativo instalado a pasta fica guardada no
+  próprio programa (nada de reconectar); no navegador/site, se ele
+  pedir, um toque no banner verde libera. Desligar a rádio na mão
+  guarda o ponto sem tocar sozinha na próxima abertura. Interruptor
+  em Configurações → Automação → "Retomar de onde parou ao abrir".
+- **Minimizar escondido:** no aplicativo instalado, fechar ou
+  minimizar esconde a rádio na bandeja do Windows (perto do relógio)
+  e ela continua tocando; clique no ícone para abrir, botão direito
+  tem Tocar/Pausar, Próxima música e "Sair de verdade". Também dá
+  para iniciar com o Windows, escondida e já tocando a última
+  playlist (Configurações → Automação).
 - **Pasta de músicas:** aponte a pasta raiz uma vez e alimente com
   músicas novas no PC (cada estilo na sua subpasta): a rádio relê a
   pasta sozinha a cada minuto e a música nova entra na fila sem
