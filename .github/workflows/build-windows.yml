@@ -1,1 +1,27 @@
-# placeholder - sera substituido pelo arquivo enviado
+name: Gerar instalador Windows
+
+# Roda sozinho a cada envio para a branch main (e na mão, em Actions).
+# No fim, o instalador .exe fica para baixar em Actions > a execução >
+# Artifacts > instalador-windows.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependências
+        run: npm install
+      - name: Gerar o instalador (.exe)
+        run: npm run dist
+      - name: Publicar o instalador para baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador-windows
+          path: dist/*.exe
