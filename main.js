@@ -20,7 +20,9 @@ function createWindow() {
   // Aba Spotify: abre em janela própria do aplicativo (login fica
   // guardado na sessão), em vez de jogar para o navegador.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https://([a-z]+.)?spotify.com//.test(url)) {
+    let host = '';
+    try { host = new URL(url).hostname; } catch { host = ''; }
+    if (host === 'spotify.com' || host.endsWith('.spotify.com')) {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
@@ -30,7 +32,7 @@ function createWindow() {
         },
       };
     }
-    if (/^https:///.test(url)) shell.openExternal(url);
+    if (url.startsWith('https://')) shell.openExternal(url);
     return { action: 'deny' };
   });
   win.loadFile(path.join(__dirname, 'index.html'));
