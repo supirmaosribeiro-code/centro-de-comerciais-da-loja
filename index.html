@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rádio Irmãos Ribeiro — aplicativo do PC</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#101114">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,Segoe UI,sans-serif;background:#101114;color:#f2f2f0;margin:0;padding:16px 20px}
+  .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  h1{font-size:22px;margin:0} .sub{color:#a7a8b0;margin:2px 0 0;font-size:14px}
+  #clock{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{background:#1a1b1f;color:#a7a8b0;border-radius:12px;padding:12px 20px;font-size:16px}
+  .tabs button[aria-pressed="true"]{background:#e11d2e;color:#fff}
+  .card{background:#1a1b1f;border-radius:14px;padding:16px}
+  button{background:#26272d;color:#f2f2f0;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;font-size:15px}
+  button.primary{background:#e11d2e;color:#fff} button.amber{background:#f5a623;color:#000}
+  select,input[type=number]{background:#26272d;color:#f2f2f0;border:0;border-radius:8px;padding:8px}
+  textarea{width:100%;background:#26272d;color:#f2f2f0;border:0;border-radius:8px;padding:10px;min-height:64px}
+  label{font-weight:700;font-size:14px} .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+  .genre{display:inline-flex;gap:6px;align-items:center;background:#26272d;border-radius:999px;padding:7px 12px;margin:0 6px 8px 0;font-weight:700}
+  #now{font-size:22px;font-weight:900;line-height:1.25} #queue{color:#a7a8b0;font-size:14px;line-height:1.7;margin-top:12px}
+  input[type=range]{accent-color:#e11d2e;width:220px}
+  .panel[hidden]{display:none}
+  .grid-noar{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;align-items:start}
+  .grid-config{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,0.8fr);gap:14px;align-items:start}
+  @media (max-width:900px){.grid-noar,.grid-config{grid-template-columns:1fr} #clock{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>📻 Rádio Irmãos Ribeiro</h1>
+    <p class="sub">Aplicativo do PC da loja — funciona sem internet, em formato horizontal.</p>
+  </div>
+  <div id="clock" aria-label="Hora atual">--:--</div>
+  <nav class="tabs" aria-label="Abas do aplicativo">
+    <button type="button" data-tab="noar" aria-pressed="true">📻 No ar</button>
+    <button type="button" data-tab="config" aria-pressed="false">⚙️ Configurações e edição</button>
+  </nav>
+</header>
+
+<section id="tab-noar" class="panel grid-noar" aria-label="No ar">
+  <div class="card">
+    <h2 style="margin-top:0;font-size:17px">🎵 Pasta raiz e estilos</h2>
+    <p style="color:#a7a8b0;font-size:14px;margin-top:0">Escolha a pasta raiz (a que dentro tem as pastas de cada estilo), marque os estilos e aperte Tocar. Nada toca sozinho ao subir a pasta.</p>
+    <div class="row" style="margin-top:0">
+      <label for="folder" style="background:#22c55e;color:#000;border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:900">📂 Escolher pasta raiz das músicas</label>
+      <input id="folder" type="file" webkitdirectory multiple accept="audio/*" style="display:none">
+    </div>
+    <p id="folderInfo" style="font-size:14px">Nenhuma pasta escolhida ainda.</p>
+    <div id="genres" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <div id="now">Silêncio</div>
+    <div class="row">
+      <button id="play" class="primary">▶ Tocar</button>
+      <button id="pause">⏸ Pausar</button>
+      <button id="next">⏭ Próxima</button>
+      <label>Volume <input id="volume" type="range" min="0" max="100" value="90"></label>
+    </div>
+    <h2 style="font-size:15px;margin:16px 0 0">▶ A seguir</h2>
+    <div id="queue">A fila aparece aqui quando você apertar Tocar.</div>
+  </div>
+</section>
+
+<section id="tab-config" class="panel grid-config" aria-label="Configurações e edição" hidden>
+  <div class="card">
+    <h2 style="margin-top:0;font-size:17px">🔁 Eventos entre as músicas (sempre ao terminar uma música)</h2>
+    <div class="row">
+      <label><input type="checkbox" id="horaOn" checked> Falar as horas a cada</label>
+      <select id="horaEvery"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>10</option></select>
+      <span>música(s)</span>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="adOn"> Comercial falado a cada</label>
+      <select id="adEvery"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>10</option></select>
+      <span>música(s)</span>
+    </div>
+    <label style="display:block;margin-top:12px">Texto do comercial (a voz do Windows lê)</label>
+    <textarea id="adText">Atenção, cliente amigo! Ofertas especiais hoje aqui no Irmãos Ribeiro Supermercados. Corre aproveitar!</textarea>
+    <div class="row">
+      <label><input type="checkbox" id="vinhetaOn" checked> Vinheta da loja a cada</label>
+      <select id="vinhetaEvery"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+      <span>música(s)</span>
+      <button id="testVoice" class="amber">Testar voz</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0;font-size:17px">Como funciona</h2>
+    <p style="color:#a7a8b0;font-size:14px;line-height:1.6">Desmarque o que não quiser que toque: você tem o controle do que entra no ar. Todo evento espera a música terminar — nunca toca por cima dela.</p>
+    <p style="color:#a7a8b0;font-size:14px;line-height:1.6">Notícias, previsão do tempo e comerciais com voz profissional de IA continuam no Centro de Comerciais (precisam de internet); aqui a voz é a do Windows.</p>
+    <p style="color:#a7a8b0;font-size:14px;line-height:1.6">Ao reabrir o aplicativo, escolha a pasta raiz de novo: o navegador exige esse toque para liberar as músicas do PC.</p>
+  </div>
+</section>
+
+<audio id="audio"></audio>
+<script>
+var tracks=[], queue=[], current=null, played=0, objectUrl=null;
+var audio=document.getElementById('audio');
+var $=function(id){return document.getElementById(id)};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function tickClock(){var d=new Date();$('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+tickClock();setInterval(tickClock,10000);
+Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(btn){
+  btn.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.setAttribute('aria-pressed',String(b===btn))});
+    $('tab-noar').hidden=btn.getAttribute('data-tab')!=='noar';
+    $('tab-config').hidden=btn.getAttribute('data-tab')!=='config';
+  };
+});
+function speak(text,done){
+  try{
+    var u=new SpeechSynthesisUtterance(text); u.lang='pt-BR'; u.rate=1.05;
+    var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.indexOf('pt')===0})[0];
+    if(v)u.voice=v;
+    u.onend=done; u.onerror=done;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){done()}
+}
+function horaText(){
+  var d=new Date(), h=d.getHours(), m=d.getMinutes();
+  var hora=h===0?'meia-noite':h===1?'uma hora':h+' horas';
+  if(m===0)return 'Hora certa no Irmãos Ribeiro: '+hora+' em ponto!';
+  return 'Você está ouvindo a rádio do Irmãos Ribeiro. Agora são '+hora+' e '+(m===1?'um minuto':m+' minutos')+'.';
+}
+function selectedGenres(){
+  return Array.prototype.slice.call(document.querySelectorAll('#genres input:checked')).map(function(c){return c.value});
+}
+function refill(){
+  var genres=selectedGenres();
+  var pool=tracks.filter(function(t){return genres.indexOf(t.genre)>=0});
+  for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=pool[i];pool[i]=pool[j];pool[j]=tmp}
+  queue=pool;
+}
+function renderQueue(){
+  $('queue').innerHTML=queue.slice(0,10).map(function(t,i){return (i+1)+'. '+esc(t.title)+' <span>· '+esc(t.genre)+'</span>'}).join('<br>')
+    +(queue.length>10?'<br>… e mais '+(queue.length-10)+' músicas':'');
+}
+function playNext(){
+  if(queue.length===0)refill();
+  current=queue.shift()||null;
+  renderQueue();
+  if(!current){$('now').textContent='Nenhuma música nos estilos marcados.';return}
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(current.file);
+  audio.src=objectUrl; audio.volume=$('volume').value/100;
+  $('now').textContent='🎵 '+current.title+' · '+current.genre;
+  played++;
+  audio.play();
+}
+function eventsThenNext(){
+  var jobs=[];
+  if($('horaOn').checked&&played>0&&played%Number($('horaEvery').value)===0)jobs.push(horaText());
+  if($('adOn').checked&&played>0&&played%Number($('adEvery').value)===0&&$('adText').value.trim())jobs.push($('adText').value.trim());
+  if($('vinhetaOn').checked&&played>0&&played%Number($('vinhetaEvery').value)===0)jobs.push('Irmãos Ribeiro Supermercados, a sua loja em Igaporã!');
+  var i=0;
+  function step(){ if(i<jobs.length){$('now').textContent='🎙️ Locutor…';speak(jobs[i++],step)} else playNext() }
+  step();
+}
+audio.addEventListener('ended',eventsThenNext);
+$('play').onclick=function(){ if(audio.paused&&current){audio.play()} else {played=0;refill();playNext()} };
+$('pause').onclick=function(){audio.pause()};
+$('next').onclick=function(){audio.pause();eventsThenNext()};
+$('volume').oninput=function(){audio.volume=$('volume').value/100};
+$('testVoice').onclick=function(){speak(horaText(),function(){})};
+$('folder').addEventListener('change',function(e){
+  var files=Array.prototype.slice.call(e.target.files);
+  var audioExt=/\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|webm|wma)$/i;
+  tracks=files.filter(function(f){return audioExt.test(f.name)||(f.type&&f.type.indexOf('audio/')===0)}).map(function(f){
+    var parts=(f.webkitRelativePath||f.name).split('/');
+    return {file:f,title:f.name.replace(/\.[^.]+$/,''),genre:parts.length>=3?parts[1]:'Outras músicas'};
+  });
+  var genres={}; tracks.forEach(function(t){genres[t.genre]=(genres[t.genre]||0)+1});
+  $('genres').innerHTML=Object.keys(genres).sort().map(function(g){
+    return '<label class="genre"><input type="checkbox" value="'+esc(g)+'" checked> '+esc(g)+' ('+genres[g]+')</label>';
+  }).join('');
+  $('folderInfo').textContent=tracks.length+' músicas em '+Object.keys(genres).length+' estilos. Nada toca sozinho: aperte Tocar quando quiser.';
+  queue=[];renderQueue();
+});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>

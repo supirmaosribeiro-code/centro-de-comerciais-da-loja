@@ -1,0 +1,35 @@
+{
+  "name": "radio-irmaos-ribeiro",
+  "version": "1.0.0",
+  "description": "Rádio do Irmãos Ribeiro Supermercados: músicas da pasta do PC, hora falada, comercial e vinheta entre as músicas, em formato horizontal com abas.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "br.com.irmaosribeiro.radio",
+    "productName": "Radio Irmaos Ribeiro",
+    "files": [
+      "index.html",
+      "main.js",
+      "manifest.webmanifest",
+      "sw.js",
+      "icon.svg",
+      "icon-192.png",
+      "icon-512.png"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
