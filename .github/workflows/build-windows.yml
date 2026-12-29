@@ -19,7 +19,7 @@ jobs:
       - name: Instalar dependências
         run: npm install
       - name: Gerar o instalador (.exe)
-        run: npm run dist
+        run: npm run dist -- --publish never
       - name: Publicar o instalador para baixar
         uses: actions/upload-artifact@v4
         with:
