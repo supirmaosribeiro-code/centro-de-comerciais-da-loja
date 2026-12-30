@@ -11,7 +11,7 @@
 // direto, sem serem guardados aqui.
 "use strict";
 
-const NOME_DO_CACHE = "radio-irmaos-ribeiro-v11";
+const NOME_DO_CACHE = "radio-irmaos-ribeiro-v17";
 const PREFIXO_DO_CACHE = "radio-irmaos-ribeiro-";
 const ARQUIVOS_DO_APLICATIVO = [
   "./",

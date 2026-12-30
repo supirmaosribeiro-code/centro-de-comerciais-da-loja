@@ -1,7 +1,7 @@
 {
   "name": "Rádio Irmãos Ribeiro — Centro de Comerciais da Loja",
   "short_name": "Rádio IR",
-  "description": "A mesma rádio do Centro de Comerciais da Loja: console horizontal em abas (No ar, Estúdio, Programação, Biblioteca, Notícias & Tempo, Configurações), músicas da pasta do PC, comerciais, hora falada, notícias, tempo, banco de vozes profissionais e as 28 vozes gerando locução nova offline.",
+  "description": "A mesma rádio do Centro de Comerciais da Loja: console com abas superiores (No ar, Estúdio, Agendamentos com data e hora, Biblioteca, Spotify, Notícias, Configurações), músicas da pasta do PC, comerciais, hora falada, notícias, tempo, banco de vozes profissionais e as 28 vozes gerando locução nova offline.",
   "lang": "pt-BR",
   "start_url": ".",
   "scope": ".",

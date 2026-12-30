@@ -4,7 +4,9 @@
 versão resumida: console horizontal com as abas **No ar**, **Estúdio**,
 **Programação**, **Biblioteca**, **Notícias & Tempo** e
 **Configurações** (Áudio e volume / Locução / Automação), estilos da
-pasta raiz, playlist "A seguir", cartwall, microfone ao vivo, rotação
+pasta raiz, linha do tempo "Antes · Agora · Depois" com a duração
+e o horário previsto de cada música da playlist, cartwall, microfone
+ao vivo, rotação
 de eventos, grade programável, equalizador/compressor/nivelamento,
 hora falada, notícias, previsão do tempo e o banco de vozes
 profissionais — com os comerciais, a grade e as configurações que
