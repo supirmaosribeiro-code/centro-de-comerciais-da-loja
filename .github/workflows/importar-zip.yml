@@ -1,0 +1,52 @@
+name: Importar pacote ZIP
+
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: importar-zip
+  cancel-in-progress: false
+
+jobs:
+  importar:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extrair o ZIP na raiz e atualizar
+        run: |
+          set -euo pipefail
+          ZIP="$(ls -1 *.zip | head -n 1)"
+          echo "Pacote: $ZIP"
+          rm -rf /tmp/pacote
+          mkdir -p /tmp/pacote
+          unzip -q "$ZIP" -d /tmp/pacote
+          INDEX="$(find /tmp/pacote -name index.html -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)"
+          test -n "$INDEX"
+          ORIGEM="$(dirname "$INDEX")"
+          echo "Origem: $ORIGEM"
+          find "$ORIGEM" -maxdepth 2 -print | sort
+          test -d "$ORIGEM/audios"
+          cp .github/workflows/build-windows.yml /tmp/build-windows.yml
+          grep -q -- '--publish never' /tmp/build-windows.yml
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='*.zip' "$ORIGEM"/ ./
+          mkdir -p .github/workflows
+          cp /tmp/build-windows.yml .github/workflows/build-windows.yml
+          grep -q -- '--publish never' .github/workflows/build-windows.yml
+          test -d audios
+          rm -f *.zip .github/workflows/importar-zip.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git add -f audios
+          git status --short
+          git commit -m 'Atualiza aplicativo a partir do pacote ZIP'
+          git push
