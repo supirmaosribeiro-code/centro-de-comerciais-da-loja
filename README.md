@@ -84,6 +84,13 @@ e abre mesmo sem internet.
   editar no aplicativo fica salvo no próprio PC.
 - **Com internet:** atualizar notícias (Bahia e Brasil) e previsão do
   tempo de Igaporã.
+- **Arquivo sw.js:** é o arquivo que faz o aplicativo instalável abrir
+  sem internet, guardando só os arquivos do próprio aplicativo
+  (página, ícones e áudios do pacote). Ele foi reescrito de forma
+  restrita e comentada depois que o Windows Defender apontou falso
+  positivo (Trojan:Script/Wacatac.H!ml) na versão anterior, que
+  interceptava qualquer pedido; agora pedidos para outros endereços
+  nem passam por ele.
 - **Voz profissional nova** (comercial criado depois do pacote) é
   gerada **no próprio PC, sem internet**: o instalador já leva o motor
   neural embutido — os 28 timbres do catálogo sobre 3 vozes-base
