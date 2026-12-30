@@ -73,7 +73,7 @@ e abre mesmo sem internet.
   biblioteca quando algo muda, para não travar o aplicativo.
 - **Pasta de músicas:** aponte a pasta raiz uma vez e alimente com
   músicas novas no PC (cada estilo na sua subpasta): a rádio relê a
-  pasta sozinha a cada minuto e a música nova entra na fila sem
+  pasta sozinha a cada 5 minutos e a música nova entra na fila sem
   interromper o que está tocando. Na aba **Spotify** dá para abrir a
   conta, tocar playlist/álbum/música colando o link e guardar na pasta
   do estilo os arquivos baixados legalmente (do Spotify não sai MP3:
