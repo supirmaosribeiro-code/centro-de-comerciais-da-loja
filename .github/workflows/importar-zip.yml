@@ -1,0 +1,42 @@
+name: Importar ZIP da radio
+on:
+  push:
+    paths:
+      - 'radio-irmaos-ribeiro-github__14__1_yfo8.zip'
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair ZIP na raiz
+        shell: bash
+        run: |
+          set -e
+          cp .github/workflows/build-windows.yml /tmp/build-windows.yml
+          rm -rf /tmp/radio && mkdir -p /tmp/radio
+          unzip -q radio-irmaos-ribeiro-github__14__1_yfo8.zip -d /tmp/radio
+          SRC=/tmp/radio
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find /tmp/radio -name index.html | head -n 1)
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "Origem: $SRC"
+          rsync -a --exclude='.github/' --exclude='audios/' --exclude='capas/' "$SRC"/ ./
+          if [ -d "$SRC/audios" ]; then
+            rsync -a --delete "$SRC/audios"/ audios/
+          fi
+          if [ -d "$SRC/capas" ]; then
+            mkdir -p capas
+            rsync -a --delete "$SRC/capas"/ capas/
+          fi
+          mkdir -p .github/workflows
+          cp /tmp/build-windows.yml .github/workflows/build-windows.yml
+          rm -f radio-irmaos-ribeiro-github__14__1_yfo8.zip
+          rm -f .github/workflows/importar-zip.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Atualiza radio com audios e capas a partir do ZIP" || echo "Sem alteracoes"
+          git push
