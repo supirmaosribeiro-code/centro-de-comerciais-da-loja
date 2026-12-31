@@ -11,7 +11,7 @@
 // direto, sem serem guardados aqui.
 "use strict";
 
-const NOME_DO_CACHE = "radio-irmaos-ribeiro-v19";
+const NOME_DO_CACHE = "radio-irmaos-ribeiro-v20";
 const PREFIXO_DO_CACHE = "radio-irmaos-ribeiro-";
 const ARQUIVOS_DO_APLICATIVO = [
   "./",
@@ -28,7 +28,7 @@ function ehArquivoDoAplicativo(endereco) {
   const caminho = endereco.pathname;
   if (caminho.endsWith("/")) return true; // pagina principal do aplicativo
   if (caminho.includes("/audios/")) {
-    return caminho.endsWith(".mp3");
+    return /.(mp3|m4a|aac|wav|ogg|opus|flac|webm|wma|wmv|aiff|caf|amr|awb|3gp|mid)$/.test(caminho);
   }
   return ARQUIVOS_DO_APLICATIVO.some(function (nome) {
     return caminho === "/" + nome || caminho.endsWith("/" + nome);

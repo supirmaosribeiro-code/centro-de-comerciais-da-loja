@@ -143,8 +143,21 @@ const MIME = {
   '.opus': 'audio/opus',
   '.webm': 'audio/webm',
   '.wma': 'audio/x-ms-wma',
+  '.wmv': 'video/x-ms-wmv',
   '.aif': 'audio/aiff',
   '.aiff': 'audio/aiff',
+  '.aifc': 'audio/aiff',
+  '.caf': 'audio/x-caf',
+  '.amr': 'audio/amr',
+  '.awb': 'audio/amr-wb',
+  '.3gp': 'audio/3gpp',
+  '.3gpp': 'audio/3gpp',
+  '.mid': 'audio/midi',
+  '.midi': 'audio/midi',
+  '.m4r': 'audio/mp4',
+  '.mov': 'video/quicktime',
+  '.mka': 'audio/x-matroska',
+  '.mkv': 'video/x-matroska',
 };
 
 function serveFile(request, filePath) {
@@ -206,7 +219,7 @@ function serveRadio(request) {
   return serveFile(request, filePath);
 }
 
-const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|m4a|m4b|mp4|aac|flac|opus|webm|wma|aif|aiff|caf|amr|3gp)$/i;
+const AUDIO_EXT = /\.(mp3|wav|wave|ogg|oga|m4a|m4b|m4r|mp4|mov|aac|flac|opus|webm|mka|mkv|wma|wmv|aif|aiff|aifc|caf|amr|awb|3gp|3gpp|mid|midi)$/i;
 // Leitura da pasta com cache curto e sem consultar arquivo por arquivo:
 // reler milhares de músicas a cada minuto travava o aplicativo. A
 // lista guardada vale por 25 segundos; escolher/trocar/excluir o
