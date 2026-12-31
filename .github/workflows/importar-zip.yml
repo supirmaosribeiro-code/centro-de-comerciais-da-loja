@@ -1,0 +1,51 @@
+name: Importar ZIP temporario
+
+on:
+  push:
+    paths:
+      - "radio-irmaos-ribeiro-github__15__3_h0yq.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair ZIP na raiz e sincronizar audios e capas
+        run: |
+          set -e
+          cp .github/workflows/build-windows.yml /tmp/build-windows.yml
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          unzip -q "radio-irmaos-ribeiro-github__15__3_h0yq.zip" -d /tmp/extract
+          SRC=/tmp/extract
+          if [ ! -f "$SRC/index.html" ]; then
+            FOUND=$(find /tmp/extract -maxdepth 3 -name index.html | head -n 1)
+            test -n "$FOUND"
+            SRC=$(dirname "$FOUND")
+          fi
+          echo "Origem: $SRC"
+          find "$SRC" -maxdepth 2 -print | sort
+          test -d "$SRC/audios"
+          rsync -a --exclude ".github" --exclude "audios" --exclude "capas" "$SRC/" ./
+          mkdir -p audios
+          rsync -a --delete "$SRC/audios/" audios/
+          if [ -d "$SRC/capas" ]; then
+            mkdir -p capas
+            rsync -a --delete "$SRC/capas/" capas/
+          fi
+          mkdir -p .github/workflows
+          cp /tmp/build-windows.yml .github/workflows/build-windows.yml
+          grep -q -- "--publish never" .github/workflows/build-windows.yml
+          rm -f "radio-irmaos-ribeiro-github__15__3_h0yq.zip" .github/workflows/importar-zip.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "Sem alteracoes"
+            exit 0
+          fi
+          git commit -m "Atualiza radio com audios e capas a partir do ZIP"
+          git push
